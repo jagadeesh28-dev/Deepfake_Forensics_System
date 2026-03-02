@@ -1,0 +1,18 @@
+Case: 8AOz3SzpETIuPWg9zZ8R4g 
+Status: COMPLETED 
+SHA: 3dbb3963d11aa418de8b61f846c3dbd5af43b40d252842adb823f90936fe6920 
+Deepfake: None 
+Error: None 
+----------------------------------------
+Case: kbV2v97Q_Xbpc8524LcY6w 
+Status: COMPLETED 
+SHA: 99ca06b4ddc51ea9e620a7dec52940a9f397acd3a77b555e508c25a1bbec4c0c 
+Deepfake: 0.026 
+Error: None 
+----------------------------------------
+Case: r3DibNdqpInV-T0kwQKgaA 
+Status: COMPLETED 
+SHA: d9afb702abb4143fcf5df3c091467ed7ea61ea7c2c2deb554b6f6e126cc1b0ee 
+Deepfake: 0.026 
+Error: None 
+----------------------------------------

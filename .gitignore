@@ -1,0 +1,108 @@
+# ============================================================
+# DEEPFAKE SHIELD — Root .gitignore
+# ============================================================
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+build/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# --- Python / Backend ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+*.egg
+.venv/
+venv/
+env/
+
+# --- Databases ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Environment / Secrets ---
+.env
+.env.local
+.env.production
+.env*.local
+
+# --- AI Model Weights (large binary files) ---
+*.pt
+*.pth
+*.onnx
+*.bin
+*.h5
+*.pkl
+
+# --- Generated / Runtime Files ---
+uploads/
+evidence/
+complaints/
+logs/
+*.log
+ai_crash.log
+agent_error.txt
+db_dump.txt
+debug_err.txt
+debug_out.txt
+out*.txt
+err*.txt
+run_output*.log
+result_*.txt
+stdout.txt
+stderr.txt
+verify_out*.txt
+verify_output*.txt
+ext_*.txt
+final_test.txt
+test_output.txt
+
+# --- Test / Temp Files ---
+temp_test.jpg
+test_video.mp4
+test_file.txt
+test.db
+backend.log
+frontend.log
+uvicorn*.log
+uvicorn*.out
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+*.pem
+
+# --- Benchmark Reports ---
+model_benchmark_reports/
+benchmark/
