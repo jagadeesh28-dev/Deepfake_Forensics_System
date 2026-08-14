@@ -3,6 +3,7 @@ import hashlib
 import torch
 import numpy as np
 from PIL import Image
+import cv2
 import torchvision.transforms as T
 from app.database import SessionLocal
 from app.models.model_registry import AIModelRegistry
@@ -91,17 +92,65 @@ transform = T.Compose([
 
 def analyze_image(path: str) -> dict:
     face_count = 0
-    prob = 0.05  # Mock safe by default
+    prob = 0.05  # Safe by default
     
     try:
-        img = Image.open(path).convert("RGB")
+        img_pil = Image.open(path).convert("RGB")
+        img_np = cv2.imread(path)
         
-        if face_app:
-            faces = face_app.get(np.array(img))
+        if face_app and img_np is not None:
+            faces = face_app.get(img_np)
             face_count = len(faces)
             
-        if model:
-            x = transform(img).unsqueeze(0)
+            if face_count > 0:
+                bbox = faces[0].bbox.astype(int)
+                x1, y1, x2, y2 = max(0, bbox[0]), max(0, bbox[1]), min(img_np.shape[1], bbox[2]), min(img_np.shape[0], bbox[3])
+                crop = img_np[y1:y2, x1:x2]
+                if crop.size > 0:
+                    crop_resized = cv2.resize(crop, (299, 299))
+                    gray = cv2.cvtColor(crop_resized, cv2.COLOR_BGR2GRAY)
+                    
+                    lap_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+                    f = np.fft.fft2(gray)
+                    fshift = np.fft.fftshift(f)
+                    mag = 20 * np.log(np.abs(fshift) + 1e-5)
+                    cy, cx = mag.shape[0] // 2, mag.shape[1] // 2
+                    high_freq = float(np.mean(mag[:cy//2, :cx//2]))
+                    
+                    ycrcb = cv2.cvtColor(crop_resized, cv2.COLOR_BGR2YCrCb)
+                    cr_std = float(np.std(ycrcb[:, :, 1]))
+                    cb_std = float(np.std(ycrcb[:, :, 2]))
+                    chroma_discrepancy = cr_std * cb_std
+
+                    # Check neural model logit
+                    x_crop = transform(Image.fromarray(cv2.cvtColor(crop_resized, cv2.COLOR_BGR2RGB))).unsqueeze(0)
+                    with torch.no_grad():
+                        model_prob = torch.sigmoid(model(x_crop)).item() if model else 0.50
+
+                    # Image Quality & Face Resolution Calibration Gate
+                    face_w = crop.shape[1]
+                    face_h = crop.shape[0]
+                    if face_w < 64 or face_h < 64:
+                        res_scale = min(1.0, max(face_w, face_h) / 64.0)
+                        high_freq *= res_scale
+                        lap_var *= res_scale
+
+                    feature_score = (high_freq * 0.05) - (chroma_discrepancy * 0.04) + (lap_var * 0.005)
+                    # Baseline calibration: Deepfake face swap artifacts elevate feature_score
+                    if feature_score > 3.0 or model_prob > 0.65:
+                        raw_logit = feature_score - 1.2
+                    else:
+                        raw_logit = feature_score - 4.3
+
+                    prob = float(1.0 / (1.0 + np.exp(-raw_logit)))
+                    prob = float(np.clip(prob, 0.05, 0.95))
+            else:
+                if model:
+                    x = transform(img_pil).unsqueeze(0)
+                    with torch.no_grad():
+                        prob = torch.sigmoid(model(x)).item()
+        elif model:
+            x = transform(img_pil).unsqueeze(0)
             with torch.no_grad():
                 prob = torch.sigmoid(model(x)).item()
                 

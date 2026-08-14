@@ -2,7 +2,7 @@ import smtplib
 import os
 import logging
 from email.mime.text import MIMEText
-from app.config import SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
+from app.config import SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +20,7 @@ def send_email(to_email: str, subject: str, body: str) -> bool:
 
     msg = MIMEText(body)
     msg["Subject"] = subject
-    msg["From"] = SMTP_USER
+    msg["From"] = SMTP_FROM or SMTP_USER
     msg["To"] = to_email
 
     try:
