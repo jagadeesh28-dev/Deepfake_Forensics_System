@@ -33,17 +33,25 @@
 ## 🏗️ System Architecture
 
 ```mermaid
-graph TD
-    A["User / Victim Upload"] -->|POST /api/upload| B["FastAPI Ingestion Gateway"]
-    B --> C["SHA-256 & pHash Hash Calculation"]
-    B --> D["InsightFace Face Crop & Alignment"]
-    D --> E["Spatial-Frequency AI Model Engine"]
-    E --> F["Dynamic Risk Scoring Engine (0-100)"]
-    F --> G["RBAC Admin & Reviewer Assignment"]
-    G -->|Approve/Reject| H["Victim Consent Verification Gate"]
-    H --> I["Automated Legal PDF Complaint Generator"]
-    I --> J["ZIP Takedown Bundle Package"]
-    J --> K["Immutable Media Timeline Audit Trail"]
+flowchart TD
+    subgraph Ingestion["1. Ingestion & Origin Intelligence"]
+        A["User / Victim Media Upload"] --> B["FastAPI Ingestion Gateway"]
+        B --> C["SHA-256 Vault & pHash Perceptual Indexing"]
+        B --> D["InsightFace Bounding Box & Landmark Alignment"]
+    end
+
+    subgraph Forensics["2. AI Forensic Engine & Quality Gate"]
+        D --> E["Spatial-Frequency PyTorch Model Engine"]
+        E --> F["Dynamic Risk Scoring Engine (0 - 100)"]
+    end
+
+    subgraph Governance["3. Reviewer & Legal Takedown Pipeline"]
+        F --> G["RBAC Admin & Reviewer Decision Assignment"]
+        G --> H["Victim Consent Token Verification Gate"]
+        H --> I["Automated Legal PDF Complaint Generator"]
+        I --> J["ZIP Takedown Evidence Package"]
+        J --> K["Immutable Media Timeline Audit Trail"]
+    end
 ```
 
 ---
